@@ -118,3 +118,23 @@ func TestEmptySegmentPreservesSequence(t *testing.T) {
 		t.Fatal(r)
 	}
 }
+
+func TestRejectLinkedSegment(t *testing.T) {
+	original := t.TempDir()
+	w, err := WALInit(original, 128, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.Symlink(w.path(0), dir+"/wal-0"); err != nil {
+		t.Skip(err)
+	}
+	linked, err := WALInit(dir, 128, 2)
+	if err == nil {
+		linked.Close()
+		t.Fatal("accepted a symlink as a segment")
+	}
+}
