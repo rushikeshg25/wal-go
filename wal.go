@@ -42,7 +42,7 @@ func ids(dir string) ([]int, error) {
 			continue
 		}
 		n, e := strconv.Atoi(strings.TrimPrefix(entry.Name(), "wal-"))
-		if e != nil || n < 0 || entry.IsDir() || entry.Name() != fmt.Sprintf("wal-%d", n) {
+		if e != nil || n < 0 || !entry.Type().IsRegular() || entry.Name() != fmt.Sprintf("wal-%d", n) {
 			return nil, fmt.Errorf("invalid segment %q", entry.Name())
 		}
 		out = append(out, n)
